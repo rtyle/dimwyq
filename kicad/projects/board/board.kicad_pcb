@@ -5378,11 +5378,11 @@
 			)
 		)
 	)
-	(footprint "SamacSys_Parts:TS11674135BK160RAD"
+	(footprint "SamacSys_Parts:TS1167473BK160RAD"
 		(layer "F.Cu")
 		(uuid "dd800af1-9248-402e-ac03-62ffc96a0b39")
 		(at 77.5 35 180)
-		(descr "6mmx7.4mm13.5mm")
+		(descr "6mmx7.4mm7.3mm")
 		(tags "Switch")
 		(property "Reference" "S3"
 			(at -2.25 -2 0)
@@ -5396,7 +5396,7 @@
 				)
 			)
 		)
-		(property "Value" "TS11-674-135-BK-160-RA-D"
+		(property "Value" "TS11-674-73-BK-160-RA-D"
 			(at -2.25 2.925 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -5419,7 +5419,7 @@
 				)
 			)
 		)
-		(property "Description" "TS11-674-135-BK-160-RA-D - 6 x 7.4 mm, 13.5 mm Actuator Height Off PCB, 160 gf, Black, Right Angle, Through Hole, SPST, Tactile Switch"
+		(property "Description" "TS11-674-73-BK-160-RA-D - 6 x 7.4 mm, 7.3 mm Actuator Height Off PCB, 160 gf, Black, Right Angle, Through Hole, SPST, Tactile Switch"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -5456,7 +5456,7 @@
 				)
 			)
 		)
-		(property "Manufacturer_Part_Number" "TS11-674-135-BK-160-RA-D"
+		(property "Manufacturer_Part_Number" "TS11-674-73-BK-160-RA-D"
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -5469,7 +5469,7 @@
 				)
 			)
 		)
-		(property "Mouser Part Number" "179-TS11674135160RAD"
+		(property "Mouser Part Number" "179-TS1167473160RAD"
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -5482,7 +5482,7 @@
 				)
 			)
 		)
-		(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/CUI-Devices/TS11-674-135-BK-160-RA-D?qs=t7xnP681wgWTsOwVt8p6gg%3D%3D"
+		(property "Mouser Price/Stock" "https://www.mouser.com/en/ProductDetail/Same-Sky/TS11-674-73-BK-160-RA-D?qs=t7xnP681wgUIR07ZENxT6w%3D%3D"
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -5750,7 +5750,7 @@
 			(uuid "6489f43e-5515-4239-95cc-5594cda0c289")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../../libraries/3dmodels/SamacSys_Parts.3dshapes/TS11-674-135-BK-160-RA-D.stp"
+		(model "${KIPRJMOD}/../../libraries/3dmodels/SamacSys_Parts.3dshapes/TS11-674-73-BK-160-RA-D.stp"
 			(offset
 				(xyz -2.249999966 -1.98999998 4.260000165)
 			)
