@@ -1,0 +1,227 @@
+# dimwyq - Smart Dimmer for LiftMaster 837LM MyQ Garage Light
+
+## Motivation
+
+A
+[LiftMaster 837LM](https://www.liftmaster.com/myq-smart-led-garage-light/p/837LMMC)
+smart LED garage light is under complete control of the LiftMaster/MyQ system.
+While this system does allow manual operation of these lights with a wall control,
+it is limited to on or off for all the lights associated with an opener.
+Control can be also be done through the MyQ phone app.
+
+Because MyQ is a closed system,
+these lights cannot be integrated into a broader and more capable smart home
+and they cannot be dimmed - until now.
+
+![](README/dimwyq.png)
+
+By replacing the PCB in an 837LM with one running
+[ESPHome](https://esphome.io/)
+firmware, control over the light can be taken by any ESPHome capable smart home.
+The light can be turned on, off and dimmed under such such control
+just like any other dimmer in the smart home.
+
+Adding a [ratgdo](https://ratcloud.llc/) device to the LiftMaster opener
+and integrating it with your smart home,
+control over an 837LM might consider the LiftMaster/MyQ intent for the light
+in addition to whatever other smart home triggers make sense.
+
+## dimwyq features
+
+* Drop-in replacement for the 837LM PCB
+* ESPHome interoperability
+* Dimming capability
+* Complements the ratgdo device connected to the opener
+
+## Architecture
+
+### Software
+
+[ESPHome](https://esphome.io/) is used because of its ability to support our chosen hardware
+and its ability to integrate into your smart home.
+dimwyq can be integrated into any smart home that is compatible with ESPHome devices.
+
+* [Home Assistant and ESPHome](https://esphome.io/guides/getting_started_hassio/)
+* [Homey with ESPHome Controller](https://homey.app/en-us/app/com.ugrbnk.esphome/ESPHome-Controller/)
+
+## Deployment
+
+### Hardware
+
+The
+[PCB](kicad/projects/board)
+is designed in
+[KiCad](https://kicad.org)
+and
+[gerber](kicad/projects/board/board.zip)
+products can be used to fabricate it at a board manufacturer like
+[JLCPCB](https://jlcpcb.com/).
+The PCB must be assembled from compatible
+[parts](https://www.mouser.com/en/Tools/SavedCart/Details?savedCartGuid=749377c2-16c8-4dae-9bed-091e8d9454e0).
+
+The PCB was *intended* to be a drop-in replacement for the original PCB.
+Oops!
+The curved top edge may need to be sanded down to fit the shape of the enclosure.
+The bottom right corner either needs to be clipped of at a 45 degree angle to slip past an enclosure support structure
+or that support structure needs to be shaved down to accomodate the PCB.
+
+### Software
+
+These instructions are written for a Fedora Linux platform.
+Similar steps may be taken for other Linux, MacOS or Windows platforms.
+
+Get the source from this repository by the appropriate method:
+
+    git clone https://github.com/rtyle/dimwyq.git
+    git clone git@github.com:rtyle/dimwyq.git
+
+All commands documented here are executed from this directory.
+
+    cd dimwyq
+
+Install python
+
+    sudo dnf install python
+
+Create a python virtual environment for this project.
+
+    python -m venv .venv
+
+Activate the virtual environment every time you want to use ESPHome within this project.
+
+    source .venv/bin/activate
+
+With your virtual environment activated, install ESPHome using pip:
+
+    pip install esphome
+
+Configure secrets.yaml.
+
+    cp config/secrets{.example,}.yaml; vi config/secrets.yaml
+
+These secrets will be protected by flash encryption on/by the device.
+
+Test the ESPHome configuration.
+
+    esphome config config/main.yaml
+
+Substitutions can be made on the esphome command line to override the defaults.
+For example,
+
+    esphome \
+        -s name dimmer-garage\
+        -s logger_level DEBUG\
+        -s debug true\
+        config main.yaml
+
+By default, `${name}` in the yaml configuration, is substituted with `dimmer`.
+This will be used to name the `esphome` component and must follow the
+[ESPHome core configuration](https://esphome.io/components/esphome/) guidelines.
+
+Choice of a different name will require a different `${name}_.yaml` file.
+
+    cp config/{dimmer,${name}}_.yaml; vi config/${name}_.yaml
+
+By default, this file is empty but one can use it to override some configuration settings.
+For example, this could be used to override any of the default `!secret` selections.
+
+    api:
+      encryption:
+        key: !secret dimmer-garage-api-encryption-key
+    
+The first firmware flash of this ESPHome configuration
+must be done with a USB cable between your computer and the PCB.
+**Do not interrupt this first boot!**
+
+    esphome run config/main.yaml
+
+Upon the first boot after the first flash,
+the secondary boot loader will encrypt the content of the flash in place.
+Subsequently, only use ESPHome to flash Over The Air (OTA)
+as ESPHome flashing by USB will cause the firmware to be unencrypted
+which will upset the first stage bootloader to no end:
+
+    [11:31:08.073]invalid header: 0x487325b7
+    ...
+
+To recover from this problem, the device must be flashed properly:
+
+    bin=.esphome/build/dimmer/.pioenvs/dimmer
+    python -m esptool --chip esp32s3 --port /dev/ttyACM0 write-flash --encrypt 0x0 $bin/firmware.factory.bin
+
+### Wi-Fi Re-provisioning
+
+Flashing the device will provision the initial Wi-Fi settings
+using the secrets referenced in secrets.yaml.
+If the provisioned Wi-Fi credentials subseqeuently fail,
+this cannot be fixed by re-provisioning corrected firmware OTA
+as the device will not be connected to Wi-Fi.
+One could re-flash the corrected firmware over USB
+but this will upset the first stage bootloader as described above.
+
+Wi-Fi credentials are best changed by one of the following three methods,
+in order of preference ...
+
+#### Wi-Fi Easy Connect
+
+[Wi-Fi Easy Connect](https://www.wi-fi.org/beacon/dan-harkins/wi-fi-easy-connect-simple-and-secure-onboarding-for-iot)
+is a simple and secure way to onboard IoT devices
+based on the Device Provisioning Protocol (DPP).
+
+To support this, a QR code should be generated and affixed to the device
+that encodes the DPP URI logged at boot time.
+This is of the form
+
+`DPP:C:81/1,6,11;M:aabbccddeeff;I:dimmer;K:<base64 public key>;;`
+
+Where DPP: is followed by four key:value pairs
+
+* C is the channel list as opclass/channel. Class 81 is the 2.4 GHz class.
+* M is the device's MAC address
+* I is free text device_info
+* K is the bootstrap public key and is the only required field.
+
+Only a DPP configurator can act on this URI.
+Such is provided by Android 10+ but it is not clear if this is supported by Apple phones.
+Connect the phone to the desired Wi-Fi network and scan the QR code with the camera app.
+
+#### Captive Portal
+
+AP mode will automatically be enabled on the device
+after failing to connect in STA mode for 90 seconds.
+A captive portal will be run on the device so that
+any browser access by a client on the device's AP network
+will open up a Wi-Fi configuration page on the device
+where STA mode Wi-Fi credentials can be entered.
+
+To support this, a Wi-Fi join QR code should be generated and affixed to the device.
+This is of the form
+
+`WIFI:T:WPA;S:dimmer;P:your-ap-password;;`
+
+Where WIFI: is followed by three key-value pairs
+
+* T is the auth type: `WPA`, `WEP` or `nopass`.
+* S is the SSID
+* P is the password
+
+S and P values must backslash-escape these characters: `\ ; , : "`.
+Field order does not matter.
+
+#### ESPHome Web
+
+Connect the device to your computer and use
+[ESPHome Web](https://web.esphome.io)
+to re-provision Wi-Fi settings on the device.
+
+## Usage
+
+By pressing the integrated dim button, the light will toggle on and off.
+Holding the button will dim the light to the desired brightness, including off.
+The light can be restored to full brightness with another button hold (or press).
+
+[Homey](https://homey.app/) integration can be done using [ESPHome Controller](https://homey.app/en-us/app/com.ugrbnk.esphome/ESPHome-Controller)'s
+ESPHome Device. Name the device, identify it by a static IP address or dynamic mDNS name (e.g. dimwyq.local) and enter the api-key from secrets.yaml. Use the device in an [advanced flow](https://homey.app/en-us/features/advanced-flow/) to react to events.
+
+[Home Assistant](https://www.home-assistant.io/) integration should be similar.
+
