@@ -1,0 +1,210 @@
+substitutions:
+  # package vars must override these invalid defaults
+
+  ledswitch: null
+  led: null
+
+  # region
+  # substitutions that may be overridden on the esphome command line.
+  # when overridden, the values will always be typed as strings
+  # even though the same values parsed from yaml would be typed otherwise.
+  # such string values are jinja-filtered to non-string types when needed.
+
+  name: dimwyq
+  logger_level: INFO
+  debug: false
+
+  # endregion
+
+  # region
+  # substitutions that should not be overridden on the esphome command line.
+  # these are derived from substitutions that may be overridden.
+
+  # endregion
+
+  # region
+  # substitutions that can not be overridden on the esphome command line.
+
+  gpio:
+    pwm: GPIO14
+    button: GPIO7
+
+  dimwyq_debug: !include dimwyq_debug.yaml
+
+  # endregion
+
+external_components:
+  - source:
+      type: local
+      path: ../components
+    components: []
+
+logger:
+  level: ${logger_level}
+
+api:
+  reboot_timeout: 0s
+  encryption:
+    key: !secret api-encryption-key
+
+ota:
+  - id: ota_
+    platform: esphome
+    encryption:
+
+web_server:
+  version: 3
+
+wifi:
+  ssid: !secret wifi-ssid
+  password: !secret wifi-password
+  ap:
+    ssid: !secret wifi-ap-ssid
+    password: !secret wifi-ap-password
+  dpp:
+    private_key: !secret wifi-dpp-private-key
+  on_dpp_uri:
+    - logger.log:
+        format: "DPP URI: %s"
+        args: ["uri"]
+
+captive_portal:
+
+improv_serial:
+
+globals:
+  - id: button_held_
+    type: bool
+    initial_value: "false"
+
+  - id: light_brightness_target_
+    type: float
+    initial_value: "1.0f"
+    restore_value: yes
+
+esphome:
+  name: ${name}
+
+esp32:
+  cpu_frequency: 80Mhz
+  framework:
+    sdkconfig_options:
+      CONFIG_PARTITION_TABLE_OFFSET: "0xf000"
+  partitions: partitions.csv
+
+switch:
+  - id: !extend ${ledswitch}
+    restore_mode: RESTORE_DEFAULT_ON
+
+output:
+  - platform: ledc
+    pin: ${gpio.pwm}
+    id: pwm_
+    frequency: 1000Hz
+
+light:
+  - id: !extend ${led}
+    name: led
+    restore_mode: RESTORE_DEFAULT_OFF
+    default_transition_length: 0s
+
+  - platform: monochromatic
+    id: light_
+    name: light
+    output: pwm_
+    restore_mode: RESTORE_DEFAULT_OFF
+    default_transition_length: 0s
+    transition_state_publish_interval: 150ms
+    on_state:
+      if:
+        condition:
+          light.is_off: light_
+        then:
+          light.turn_off: ${led}
+        else: 
+          light.turn_on:
+            id: ${led}
+            brightness: !lambda return id(light_).current_values.get_brightness();
+
+binary_sensor:
+  - platform: gpio
+    id: button_
+    pin:
+      number: ${gpio.button}
+      mode: INPUT_PULLUP
+      inverted: true
+    filters:
+      - delayed_on_off: 50ms
+    on_press:
+      - logger.log: "button pressed"
+      - globals.set:
+          id: button_held_
+          value: "false"
+      - delay: 300ms
+      - if:
+          condition:
+            lambda: return id(button_).state;
+          then:
+            - globals.set:
+                id: button_held_
+                value: "true"
+            # start a turn_on transition from where we are to light_brightness_target_ (full on or off).
+            # a transition from off to full on takes 2 seconds and can be stopped by releasing the button.
+            # shorter transitions take a proportionally shorter time.
+            - light.turn_on:
+                id: light_
+                brightness: !lambda return id(light_brightness_target_);
+                transition_length: !lambda |-
+                  return static_cast<uint32_t>(2000.0f * (
+                    std::abs(id(light_brightness_target_) - id(light_).remote_values.get_brightness())));
+    on_release:
+      - logger.log: "button released"  
+      - if:
+          condition:
+            lambda: return !id(button_held_);
+          then:
+            # toggle state and light_brightness_target_
+            - if:
+                condition:
+                  light.is_off: light_
+                then:
+                  - logger.log: "on"
+                  # since https://github.com/esphome/esphome/pull/17103
+                  # a completed transition to 0 brightness will change state to off and leave brighness at 0.
+                  # turning on a light with 0 brightness will implicitly change the brightness to 1.
+                  - light.turn_on: light_
+                  - globals.set:
+                      id: light_brightness_target_
+                      value: "0.0f"
+                else:
+                  - logger.log: "off"
+                  - light.turn_off: light_
+                  - globals.set:
+                      id: light_brightness_target_
+                      value: "1.0f"
+          else:
+            # toggle light_brightness_target_ if the transition to target has been reached
+            if:
+              condition:
+                light.is_off: light_
+              then:
+                globals.set:
+                  id: light_brightness_target_
+                  value: "1.0f"
+              else:
+                if:
+                  condition:
+                    lambda: return 1.0f <= id(light_).current_values.get_brightness();
+                  then:
+                    globals.set:
+                      id: light_brightness_target_
+                      value: "0.0f"
+                  else:
+                    # stop incomplete transition at the current value
+                    light.turn_on:
+                      id: light_
+                      brightness: !lambda return id(light_).current_values.get_brightness();
+
+packages:
+  - ${dimwyq_debug if debug in [true, 'true'] else {}}
+  - !include ${name}_.yaml

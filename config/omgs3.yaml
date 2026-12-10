@@ -1,0 +1,80 @@
+substitutions:
+  # package vars must override these invalid defaults ...
+  ledswitch: null
+  led: null
+  power5v: null
+  i2c: null
+  max17048: null
+  battery_voltage: null
+  battery_level: null
+  battery_rate: null
+  battery_alert: null
+
+  omgs3:
+    gpio:
+      i2c:
+        sda: GPIO8
+        scl: GPIO9
+      power5v: GPIO33
+      led:
+        power: GPIO34
+        data: GPIO35
+      fgalert: GPIO21
+
+esp32:
+  board: esp32-s3-devkitc-1
+  variant: esp32s3
+  flash_size: 8MB
+  framework:
+    type: esp-idf
+
+psram:
+  mode: quad
+  speed: 80MHz
+
+switch:
+  - platform: gpio
+    id: ${ledswitch}
+    pin: ${omgs3.gpio.led.power}
+
+light:
+  - platform: esp32_rmt_led_strip
+    id: ${led}
+    pin: ${omgs3.gpio.led.data}
+    num_leds: 1
+    chipset: ws2812
+    channel_colors: GRB
+
+binary_sensor:
+  - platform: gpio
+    id: ${power5v}
+    pin: ${omgs3.gpio.power5v}
+    device_class: power
+    filters:
+      - delayed_on_off: 10ms
+
+  - platform: gpio
+    id: ${battery_alert}
+    pin:
+      number: ${omgs3.gpio.fgalert}
+      inverted: true
+    device_class: problem
+
+i2c:
+  - id: ${i2c}
+    scl:
+      number: ${omgs3.gpio.i2c.scl}
+    sda:
+      number: ${omgs3.gpio.i2c.sda}
+    scan: true
+
+sensor:
+  - platform: max17048
+    id: ${max17048}
+    i2c_id: ${i2c}
+    battery_voltage:
+      id: ${battery_voltage}
+    battery_level:
+      id: ${battery_level}
+    rate:
+      id: ${battery_rate}

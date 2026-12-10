@@ -1,0 +1,19 @@
+packages:
+  - !include
+    file: omgs3.yaml
+    vars:
+      ledswitch: ledswitch_
+      led: led_
+      power5v: power5v_
+      i2c: i2c_
+      max17048: max17048_
+      battery_voltage: battery_voltage_
+      battery_level: battery_level_
+      battery_rate: battery_rate_
+      battery_alert: battery_alert_
+
+  - !include
+    file: dimwyq.yaml
+    vars:
+      ledswitch: ledswitch_
+      led: led_
