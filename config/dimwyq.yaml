@@ -136,7 +136,6 @@ binary_sensor:
     filters:
       - delayed_on_off: 50ms
     on_press:
-      - logger.log: "button pressed"
       - globals.set:
           id: button_held_
           value: "false"
@@ -148,62 +147,76 @@ binary_sensor:
             - globals.set:
                 id: button_held_
                 value: "true"
-            # start a turn_on transition from where we are to light_brightness_target_ (full on or off).
-            # a transition from off to full on takes 2 seconds and can be stopped by releasing the button.
-            # shorter transitions take a proportionally shorter time.
+            - if:
+                condition:
+                  light.is_off: light_
+                then:
+                  # the light is off independent of the brightness.
+                  # the brightness transition should be from 0 to 1
+                  - light.turn_on:
+                      id: light_
+                      brightness: !lambda return 0.0f;
+                  - globals.set:
+                      id: light_brightness_target_
+                      value: "1.0f"
             - light.turn_on:
                 id: light_
                 brightness: !lambda return id(light_brightness_target_);
                 transition_length: !lambda |-
                   return static_cast<uint32_t>(2000.0f * (
-                    std::abs(id(light_brightness_target_) - id(light_).remote_values.get_brightness())));
+                    std::abs(id(light_brightness_target_) - id(light_).current_values.get_brightness())));
     on_release:
-      - logger.log: "button released"  
       - if:
           condition:
             lambda: return !id(button_held_);
           then:
-            # toggle state and light_brightness_target_
-            - if:
-                condition:
-                  light.is_off: light_
-                then:
-                  - logger.log: "on"
-                  # since https://github.com/esphome/esphome/pull/17103
-                  # a completed transition to 0 brightness will change state to off and leave brighness at 0.
-                  # turning on a light with 0 brightness will implicitly change the brightness to 1.
-                  - light.turn_on: light_
-                  - globals.set:
-                      id: light_brightness_target_
-                      value: "0.0f"
-                else:
-                  - logger.log: "off"
-                  - light.turn_off: light_
-                  - globals.set:
-                      id: light_brightness_target_
-                      value: "1.0f"
-          else:
-            # toggle light_brightness_target_ if the transition to target has been reached
+            # brightness transition was not started, just toggle the light on/off
             if:
               condition:
                 light.is_off: light_
               then:
-                globals.set:
-                  id: light_brightness_target_
-                  value: "1.0f"
+                light.turn_on: light_
+              else:
+                light.turn_off: light_
+          else:
+            # brightness transition was started, where is it now?
+            if:
+              condition:
+                lambda: return 0.0f >= id(light_).current_values.get_brightness();
+              then:
+                # the brightness transition down completed but the light is still on.
+                # turn the light off and toggle the next brightness target
+                - light.turn_off: light_
+                - globals.set:
+                    id: light_brightness_target_
+                    value: "1.0f"
               else:
                 if:
                   condition:
                     lambda: return 1.0f <= id(light_).current_values.get_brightness();
                   then:
+                    # the brightness transition up completed and the light is on.
+                    # toggle the next brightness target
                     globals.set:
                       id: light_brightness_target_
                       value: "0.0f"
                   else:
-                    # stop incomplete transition at the current value
-                    light.turn_on:
-                      id: light_
-                      brightness: !lambda return id(light_).current_values.get_brightness();
+                    # otherwise, stop the ongoing transition at its current value
+                    # and toggle the next brightness target
+                    - light.turn_on:
+                        id: light_
+                        brightness: !lambda return id(light_).current_values.get_brightness();
+                    - if:
+                        condition:
+                          lambda: return 0.0f >= id(light_brightness_target_);
+                        then:
+                          globals.set:
+                            id: light_brightness_target_
+                            value: "1.0f"
+                        else:
+                          globals.set:
+                            id: light_brightness_target_
+                            value: "0.0f"      
 
 packages:
   - ${dimwyq_debug if debug in [true, 'true'] else {}}
