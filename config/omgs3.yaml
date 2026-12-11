@@ -1,6 +1,6 @@
 substitutions:
   # package vars must override these invalid defaults ...
-  ledswitch: null
+  led_enable: null
   led: null
   power5v: null
   i2c: null
@@ -34,7 +34,7 @@ psram:
 
 switch:
   - platform: gpio
-    id: ${ledswitch}
+    id: ${led_enable}
     pin: ${omgs3.gpio.led.power}
 
 light:

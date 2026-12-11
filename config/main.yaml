@@ -2,7 +2,7 @@ packages:
   - !include
     file: omgs3.yaml
     vars:
-      ledswitch: ledswitch_
+      led_enable: led_enable_
       led: led_
       power5v: power5v_
       i2c: i2c_
@@ -15,5 +15,5 @@ packages:
   - !include
     file: dimwyq.yaml
     vars:
-      ledswitch: ledswitch_
+      led_enable: led_enable_
       led: led_

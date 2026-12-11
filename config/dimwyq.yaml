@@ -1,7 +1,7 @@
 substitutions:
   # package vars must override these invalid defaults
 
-  ledswitch: null
+  led_enable: null
   led: null
 
   # region
@@ -77,11 +77,6 @@ globals:
     type: bool
     initial_value: "false"
 
-  - id: light_brightness_target_
-    type: float
-    initial_value: "1.0f"
-    restore_value: yes
-
 esphome:
   name: ${name}
 
@@ -93,8 +88,17 @@ esp32:
   partitions: partitions.csv
 
 switch:
-  - id: !extend ${ledswitch}
+  - id: !extend ${led_enable}
+    name: led enable
     restore_mode: RESTORE_DEFAULT_ON
+    # we do not try to affect ${led} on_turn_on
+    # because our restore_mode would cause us to try this during our setup
+    # which is before ${led} has been setup. *crash*
+
+  - id: light_brighter_
+    platform: template
+    restore_mode: RESTORE_DEFAULT_ON
+    optimistic: true
 
 output:
   - platform: ledc
@@ -104,7 +108,6 @@ output:
 
 light:
   - id: !extend ${led}
-    name: led
     restore_mode: RESTORE_DEFAULT_OFF
     default_transition_length: 0s
 
@@ -151,72 +154,61 @@ binary_sensor:
                 condition:
                   light.is_off: light_
                 then:
-                  # the light is off independent of the brightness.
-                  # the brightness transition should be from 0 to 1
-                  - light.turn_on:
-                      id: light_
-                      brightness: !lambda return 0.0f;
-                  - globals.set:
-                      id: light_brightness_target_
-                      value: "1.0f"
+                  if:
+                    condition:
+                      lambda: return 0.0f >= id(light_).current_values.get_brightness();
+                    then:
+                      # start dimming from 0+; otherwise, it would implicitly start at 1
+                      light.turn_on:
+                          id: light_
+                          brightness: 0.001
+                    else:
+                      # start dimming from current brightness; otherwise it would implicitly start a 0
+                      light.turn_on:
+                          id: light_
+                          brightness: !lambda return id(light_).current_values.get_brightness();
+                else: # light.is_on
+                  if:
+                    condition:
+                      lambda: return 1.0f <= id(light_).current_values.get_brightness();
+                    then:
+                      # toggling from off, 0, brighter will implicitly takes us to on, 1, brighter.
+                      # we can't go brighter from there
+                      switch.turn_off: light_brighter_
             - light.turn_on:
                 id: light_
-                brightness: !lambda return id(light_brightness_target_);
+                brightness: !lambda |-
+                  return id(light_brighter_).state ? 1.0f : 0.0f;
                 transition_length: !lambda |-
                   return static_cast<uint32_t>(2000.0f * (
-                    std::abs(id(light_brightness_target_) - id(light_).current_values.get_brightness())));
+                    std::abs((id(light_brighter_).state ? 1.0f : 0.0f) - id(light_).current_values.get_brightness())));
+            - switch.toggle: light_brighter_
     on_release:
       - if:
           condition:
             lambda: return !id(button_held_);
           then:
             # brightness transition was not started, just toggle the light on/off
-            if:
-              condition:
-                light.is_off: light_
-              then:
-                light.turn_on: light_
-              else:
-                light.turn_off: light_
+            - light.toggle: light_
           else:
             # brightness transition was started, where is it now?
             if:
               condition:
                 lambda: return 0.0f >= id(light_).current_values.get_brightness();
               then:
-                # the brightness transition down completed but the light is still on.
-                # turn the light off and toggle the next brightness target
-                - light.turn_off: light_
-                - globals.set:
-                    id: light_brightness_target_
-                    value: "1.0f"
+                # the brightness down transition completed but the light is still on. turn it off
+                light.turn_off: light_
               else:
                 if:
                   condition:
                     lambda: return 1.0f <= id(light_).current_values.get_brightness();
                   then:
-                    # the brightness transition up completed and the light is on.
-                    # toggle the next brightness target
-                    globals.set:
-                      id: light_brightness_target_
-                      value: "0.0f"
+                    # the brightness up transition completed and the light is on
                   else:
-                    # otherwise, stop the ongoing transition at its current value
-                    # and toggle the next brightness target
+                    # stop the ongoing transition at its current value
                     - light.turn_on:
                         id: light_
                         brightness: !lambda return id(light_).current_values.get_brightness();
-                    - if:
-                        condition:
-                          lambda: return 0.0f >= id(light_brightness_target_);
-                        then:
-                          globals.set:
-                            id: light_brightness_target_
-                            value: "1.0f"
-                        else:
-                          globals.set:
-                            id: light_brightness_target_
-                            value: "0.0f"      
 
 packages:
   - ${dimwyq_debug if debug in [true, 'true'] else {}}
