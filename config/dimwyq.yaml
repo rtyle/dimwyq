@@ -59,7 +59,7 @@ wifi:
   ssid: !secret wifi-ssid
   password: !secret wifi-password
   ap:
-    ssid: !secret wifi-ap-ssid
+    ssid: ${name}
     password: !secret wifi-ap-password
   dpp:
     private_key: !secret wifi-dpp-private-key
@@ -87,13 +87,36 @@ esp32:
       CONFIG_PARTITION_TABLE_OFFSET: "0xf000"
   partitions: partitions.csv
 
+button:
+  - platform: restart
+    name: restart
+
+  - platform: factory_reset
+    name: factory reset
+
 switch:
   - id: !extend ${led_enable}
     name: led enable
     restore_mode: RESTORE_DEFAULT_ON
-    # we do not try to affect ${led} on_turn_on
-    # because our restore_mode would cause us to try this during our setup
-    # which is before ${led} has been setup. *crash*
+    entity_category: config
+    on_turn_on:
+      # we will be called during our setup if our restored state is on.
+      # switch components are setup before light components so
+      # during our setup the lights will not be ready.
+      # they will restore their own state.
+      if:
+        condition:
+          lambda: return id(light_).is_ready();
+        then:
+          if:
+            condition:
+              light.is_off: light_
+            then:
+              light.turn_off: ${led}
+            else: 
+              light.turn_on:
+                id: ${led}
+                brightness: !lambda return id(light_).current_values.get_brightness();
 
   - id: light_brighter_
     platform: template

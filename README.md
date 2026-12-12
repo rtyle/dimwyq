@@ -131,6 +131,8 @@ For example, this could be used to override any of the default `!secret` selecti
     
 The first firmware flash of this ESPHome configuration
 must be done with a USB cable between your computer and the PCB.
+Press the RESET button on the board while BOOT is held down
+before the first time the device is flashed.
 **Do not interrupt this first boot!**
 
     esphome run config/main.yaml
@@ -148,6 +150,14 @@ To recover from this problem, the device must be flashed properly:
 
     bin=.esphome/build/dimmer/.pioenvs/dimmer
     python -m esptool --chip esp32s3 --port /dev/ttyACM0 write-flash --encrypt 0x0 $bin/firmware.factory.bin
+
+Once operational ESPHome based firmware is on the board,
+it will not be necessary to use the BOOT and RESET buttons
+to load new firmware.
+
+Use the --reset option to reset the device and monitor the logs from the very start.
+
+    esphome logs main.yaml --reset
 
 ### Wi-Fi Re-provisioning
 
@@ -213,6 +223,7 @@ Field order does not matter.
 Connect the device to your computer and use
 [ESPHome Web](https://web.esphome.io)
 to re-provision Wi-Fi settings on the device.
+Reset the device and try again if there are connection problems.
 
 ## Usage
 
