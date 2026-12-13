@@ -151,8 +151,8 @@ which will upset the first stage bootloader to no end:
 
 To recover from this problem, the device must be flashed properly:
 
-    bin=.esphome/build/dimwyq/.pioenvs/dimmer
-    python -m esptool --chip esp32s3 --port /dev/ttyACM0 write-flash --encrypt 0x0 $bin/firmware.factory.bin
+    bin=config/.esphome/build/dimwyq/build
+    esptool --chip esp32s3 --port /dev/ttyACM0 write-flash --encrypt 0x0 $bin/firmware.factory.bin
 
 Once operational ESPHome based firmware is on the board,
 it will not be necessary to use the BOOT and RESET buttons
