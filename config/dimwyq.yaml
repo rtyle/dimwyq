@@ -73,12 +73,14 @@ wifi:
       gateway: 192.0.2.1
       subnet: 255.255.255.0
   dpp:
-    private_key: !secret wifi-dpp-private-key
+    channels: [1, 6, 11]
+    device_info: ${name}
+    private_key: !secret wifi-dpp-private-key # uri will not change every boot
   on_dpp_uri:
     - logger.log:
         format: "DPP URI: %s"
         args: ["uri"]
-        level: INFO
+        level: ERROR
 
 captive_portal:
 
