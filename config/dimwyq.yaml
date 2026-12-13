@@ -69,7 +69,7 @@ wifi:
       # RFC5737 reserves 192.0.2.1/24 for documentation and works now.
       # if it fails later, one must manually browse to http://192.0.2.1/<anything>
       # or update this section to one that works.
-      static_ip: 192.0.2.1    # rfc5737 reserved address
+      static_ip: 192.0.2.1
       gateway: 192.0.2.1
       subnet: 255.255.255.0
   dpp:
