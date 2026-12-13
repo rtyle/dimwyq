@@ -54,6 +54,7 @@ ota:
 
 web_server:
   version: 3
+  ota: false
 
 wifi:
   ssid: !secret wifi-ssid
@@ -61,12 +62,23 @@ wifi:
   ap:
     ssid: ${name}
     password: !secret wifi-ap-password
+    manual_ip:
+      # not the default (e.g. 192.168.4.1) because Android phones will not suggest a
+      # "Sign in to the network" link to the captive portal.
+      # assume that we must use a public (non RFC1918) address to get around this.
+      # RFC5737 reserves 192.0.2.1/24 for documentation and works now.
+      # if it fails later, one must manually browse to http://192.0.2.1/<anything>
+      # or update this section to one that works.
+      static_ip: 192.0.2.1    # rfc5737 reserved address
+      gateway: 192.0.2.1
+      subnet: 255.255.255.0
   dpp:
     private_key: !secret wifi-dpp-private-key
   on_dpp_uri:
     - logger.log:
         format: "DPP URI: %s"
         args: ["uri"]
+        level: INFO
 
 captive_portal:
 

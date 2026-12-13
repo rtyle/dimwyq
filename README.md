@@ -207,16 +207,23 @@ where STA mode Wi-Fi credentials can be entered.
 To support this, a Wi-Fi join QR code should be generated and affixed to the device.
 This is of the form
 
-`WIFI:T:WPA;S:dimmer;P:your-ap-password;;`
+`WIFI:T:value;S:value;P:value;;`
 
 Where WIFI: is followed by three key-value pairs
 
-* T is the auth type: `WPA`, `WEP` or `nopass`.
-* S is the SSID
-* P is the password
+* T value is the auth type supported by ESPHome (`WPA`)
+* S value is the wifi component's ap.ssid value
+* P value is the wifi-ap-password secret value
 
 S and P values must backslash-escape these characters: `\ ; , : "`.
 Field order does not matter.
+
+This should trigger captive portal detection on the device scanning the QR code.
+The client should be directed to the captive portal page.
+Otherwise, manually browse to any path under the root
+as the root path will route to the device's web_server page.
+
+    http://192.0.2.1/path
 
 #### ESPHome Web
 
