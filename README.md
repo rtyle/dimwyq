@@ -1,15 +1,18 @@
-# dimwyq - Smart Dimmer for LiftMaster 837LM MyQ Garage Light
+# dimwyq - Smart Dimmer for LiftMaster 837LM myQ Garage Light
 
 ## Motivation
 
 A
 [LiftMaster 837LM](https://www.liftmaster.com/myq-smart-led-garage-light/p/837LMMC)
-smart LED garage light is under complete control of the LiftMaster/MyQ system.
+smart LED garage light is under complete control of the
+[myQ](https://myq.com)
+system.
 While this system does allow manual operation of these lights with a wall control,
 it is limited to on or off for all the lights associated with an opener.
-Control can be also be done through the MyQ phone app.
+Control can be also be done through the myQ phone
+[app](https://myQ.com/app).
 
-Because MyQ is a closed system,
+Because myQ is a closed system,
 these lights cannot be integrated into a broader and more capable smart home
 and they cannot be dimmed - until now.
 
@@ -23,7 +26,7 @@ just like any other dimmer in the smart home.
 
 Adding a [ratgdo](https://ratcloud.llc/) device to the LiftMaster opener
 and integrating it with your smart home,
-control over an 837LM might consider the LiftMaster/MyQ intent for the light
+control over an 837LM might consider the LiftMaster/myQ intent for the light
 in addition to whatever other smart home triggers make sense.
 
 ## dimwyq features
@@ -109,25 +112,25 @@ Substitutions can be made on the esphome command line to override the defaults.
 For example,
 
     esphome \
-        -s name dimmer-garage\
+        -s name dimwyq-garage\
         -s logger_level DEBUG\
         -s debug true\
         config main.yaml
 
-By default, `${name}` in the yaml configuration, is substituted with `dimmer`.
+By default, `${name}` in the yaml configuration, is substituted with `dimwyq`.
 This will be used to name the `esphome` component and must follow the
 [ESPHome core configuration](https://esphome.io/components/esphome/) guidelines.
 
 Choice of a different name will require a different `${name}_.yaml` file.
 
-    cp config/{dimmer,${name}}_.yaml; vi config/${name}_.yaml
+    cp config/{dimwyq,${name}}_.yaml; vi config/${name}_.yaml
 
 By default, this file is empty but one can use it to override some configuration settings.
 For example, this could be used to override any of the default `!secret` selections.
 
     api:
       encryption:
-        key: !secret dimmer-garage-api-encryption-key
+        key: !secret dimwyq-garage-api-encryption-key
     
 The first firmware flash of this ESPHome configuration
 must be done with a USB cable between your computer and the PCB.
@@ -148,7 +151,7 @@ which will upset the first stage bootloader to no end:
 
 To recover from this problem, the device must be flashed properly:
 
-    bin=.esphome/build/dimmer/.pioenvs/dimmer
+    bin=.esphome/build/dimwyq/.pioenvs/dimmer
     python -m esptool --chip esp32s3 --port /dev/ttyACM0 write-flash --encrypt 0x0 $bin/firmware.factory.bin
 
 Once operational ESPHome based firmware is on the board,
@@ -182,14 +185,14 @@ To support this, a QR code should be generated and affixed to the device
 that encodes the DPP URI logged at boot time.
 This is of the form
 
-`DPP:C:81/1,6,11;M:aabbccddeeff;I:dimmer;K:<base64 public key>;;`
+`DPP:C:81/1,6,11;M:aabbccddeeff;I:dimwyq;K:<base64 public key>;;`
 
-Where DPP: is followed by four key:value pairs
+Where DPP: is followed by four fields expressed as key:value pairs. By key, the
 
-* C is the channel list as opclass/channel. Class 81 is the 2.4 GHz class.
-* M is the device's MAC address
-* I is free text device_info
-* K is the bootstrap public key and is the only required field.
+* C value is the channel list as opclass/channel. Class 81 is the 2.4 GHz class.
+* M value is the device's MAC address
+* I value is free text device_info
+* K value is the bootstrap public key and is the only required field.
 
 Only a DPP configurator can act on this URI.
 Such is provided by Android 10+ but it is not clear if this is supported by Apple phones.
@@ -207,9 +210,9 @@ where STA mode Wi-Fi credentials can be entered.
 To support this, a Wi-Fi join QR code should be generated and affixed to the device.
 This is of the form
 
-`WIFI:T:value;S:value;P:value;;`
+`WIFI:T:WPA;S:ssid;P:password;;`
 
-Where WIFI: is followed by three key-value pairs
+Where WIFI: is followed by three fields expressed as key-value pairs. By key, the
 
 * T value is the auth type supported by ESPHome (`WPA`)
 * S value is the wifi component's ap.ssid value
@@ -236,7 +239,6 @@ Reset the device and try again if there are connection problems.
 
 By pressing the integrated dim button, the light will toggle on and off.
 Holding the button will dim the light to the desired brightness, including off.
-The light can be restored to full brightness with another button hold (or press).
 
 [Homey](https://homey.app/) integration can be done using [ESPHome Controller](https://homey.app/en-us/app/com.ugrbnk.esphome/ESPHome-Controller)'s
 ESPHome Device. Name the device, identify it by a static IP address or dynamic mDNS name (e.g. dimwyq.local) and enter the api-key from secrets.yaml. Use the device in an [advanced flow](https://homey.app/en-us/features/advanced-flow/) to react to events.
