@@ -54,7 +54,7 @@ ota:
 
 web_server:
   version: 3
-  ota: false
+  ota: false  # prefer this to be protected under the captive portal
 
 wifi:
   ssid: !secret wifi-ssid
