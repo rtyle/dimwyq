@@ -63,12 +63,12 @@ wifi:
     ssid: ${name}
     password: !secret wifi-ap-password
     manual_ip:
-      # not the default (e.g. 192.168.4.1) because Android phones will not suggest a
-      # "Sign in to the network" link to the captive portal.
-      # assume that we must use a public (non RFC1918) address to get around this.
-      # RFC5737 reserves 192.0.2.1/24 for documentation and works now.
-      # if it fails later, one must manually browse to http://192.0.2.1/<anything>
-      # or update this section to one that works.
+      # not the default private (RFC1918) 192.168.4.1 because, from such,
+      # Android treats a DNS answer for its connectivity probe as "no internet"
+      # and skips captive portal detection, so the portal never opens.
+      # 192.0.2.0/24 is RFC5737 TEST-NET-1 reserved for documentation use.
+      # while not meant to be used, it works with Android
+      # and should not collide with any other public address.
       static_ip: 192.0.2.1
       gateway: 192.0.2.1
       subnet: 255.255.255.0
