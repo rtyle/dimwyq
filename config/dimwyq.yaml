@@ -62,8 +62,6 @@ web_server:
 
 wifi:
   # setup_priority: 250 # WIFI
-  # ssid: !secret wifi-ssid
-  # password: !secret wifi-password
   ap:
     ssid: ${name}
     password: !secret wifi-ap-password
