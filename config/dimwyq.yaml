@@ -62,6 +62,7 @@ web_server:
 
 wifi:
   # setup_priority: 250 # WIFI
+  id: wifi_
   ap:
     ssid: ${name}
     password: !secret wifi-ap-password
@@ -83,6 +84,10 @@ wifi:
         format: "DPP URI: %s"
         args: ["uri"]
         level: ERROR
+  on_connect:
+    script.execute: led_update_
+  on_disconnect:
+    script.execute: led_update_while_wifi_inactive_
 
 captive_portal:
   # setup_priority: 251 # WIFI + 1
@@ -99,6 +104,10 @@ globals:
 esphome:
   # setup_priority: 250 # AFTER_WIFI
   name: ${name}
+  on_boot: 
+    priority: 249 # WIFI - 1
+    then:
+      script.execute: led_update_while_wifi_inactive_
 
 esp32:
   # setup_priority: 600 # DATA
@@ -123,17 +132,40 @@ button:
 
 script:
   - id: led_update_
-    # setup_priority: 600 # DATA
     then:
       if:
-        condition:
-          light.is_off: light_
+        condition: wifi.connected
         then:
-          light.turn_off: ${led}
-        else: 
           light.turn_on:
             id: ${led}
-            brightness: !lambda return id(light_).current_values.get_brightness();
+            brightness: !lambda return 0.1f + 0.9f * id(light_).current_values.get_brightness();
+            color: white
+        else:
+          if:
+            condition: wifi.ap_active
+            then:
+              light.turn_on:
+                id: ${led}
+                brightness: 100%
+                color: magenta
+            else:
+              light.turn_on:
+                id: ${led}
+                brightness: 100%
+                color: red
+
+  - id: led_update_while_wifi_inactive_
+    mode: restart
+    then:
+      - while:
+          condition:
+            and:
+              - not: wifi.connected
+              - not: wifi.ap_active
+          then:
+            - script.execute: led_update_
+            - delay: 1s
+      - script.execute: led_update_
 
 switch:
   - id: !extend ${led_enable}
