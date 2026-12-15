@@ -29,16 +29,19 @@ esp32:
     type: esp-idf
 
 psram:
+  # setup_priority: 600 # DATA
   mode: quad
   speed: 80MHz
 
 switch:
   - platform: gpio
+    # setup_priority: 800 # HARDWARE
     id: ${led_enable}
     pin: ${omgs3.gpio.led.power}
 
 light:
   - platform: esp32_rmt_led_strip
+    # setup_priority: 800 # HARDWARE
     id: ${led}
     pin: ${omgs3.gpio.led.data}
     num_leds: 1
@@ -47,6 +50,7 @@ light:
 
 binary_sensor:
   - platform: gpio
+    # setup_priority: 800 # HARDWARE
     id: ${power5v}
     pin: ${omgs3.gpio.power5v}
     device_class: power
@@ -54,6 +58,7 @@ binary_sensor:
       - delayed_on_off: 10ms
 
   - platform: gpio
+    # setup_priority: 800 # HARDWARE
     id: ${battery_alert}
     pin:
       number: ${omgs3.gpio.fgalert}
@@ -62,6 +67,7 @@ binary_sensor:
 
 i2c:
   - id: ${i2c}
+    # setup_priority: 1000 # BUS
     scl:
       number: ${omgs3.gpio.i2c.scl}
     sda:
@@ -70,6 +76,7 @@ i2c:
 
 sensor:
   - platform: max17048
+    # setup_priority: 600 # DATA
     id: ${max17048}
     i2c_id: ${i2c}
     battery_voltage:

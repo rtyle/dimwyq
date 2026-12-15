@@ -40,23 +40,28 @@ external_components:
     components: []
 
 logger:
+  # setup_priority: 1500  # BUS + 500
   level: ${logger_level}
 
 api:
+  # setup_priority: 200 # AFTER_WIFI
   reboot_timeout: 0s
   encryption:
     key: !secret api-encryption-key
 
 ota:
+  # setup_priority: 200 # AFTER_WIFI
   - id: ota_
     platform: esphome
     encryption:
 
 web_server:
+  # setup_priority: 249 # WIFI - 1
   version: 3
   ota: false  # prefer this to be protected under the captive portal
 
 wifi:
+  # setup_priority: 250 # WIFI
   ssid: !secret wifi-ssid
   password: !secret wifi-password
   ap:
@@ -83,18 +88,23 @@ wifi:
         level: ERROR
 
 captive_portal:
+  # setup_priority: 251 # WIFI + 1
 
 improv_serial:
+  # setup_priority: 250 # AFTER_WIFI
 
 globals:
   - id: button_held_
+    # setup_priority: 800 # HARDWARE
     type: bool
     initial_value: "false"
 
 esphome:
+  # setup_priority: 250 # AFTER_WIFI
   name: ${name}
 
 esp32:
+  # setup_priority: 600 # DATA
   cpu_frequency: 80Mhz
   framework:
     sdkconfig_options:
@@ -107,13 +117,16 @@ esp32:
 
 button:
   - platform: restart
+    # setup_priority: 600 # DATA
     name: restart
 
   - platform: factory_reset
+    # setup_priority: 600 # DATA
     name: factory reset
 
 switch:
   - id: !extend ${led_enable}
+    # setup_priority: 800 # HARDWARE
     name: led enable
     restore_mode: RESTORE_DEFAULT_ON
     entity_category: config
@@ -136,23 +149,27 @@ switch:
                 id: ${led}
                 brightness: !lambda return id(light_).current_values.get_brightness();
 
-  - id: light_brighter_
-    platform: template
+  - platform: template
+    # setup_priority: 798 # HARDWARE - 2
+    id: light_brighter_
     restore_mode: RESTORE_DEFAULT_ON
     optimistic: true
 
 output:
   - platform: ledc
-    pin: ${gpio.pwm}
+    # setup_priority: 800 # HARDWARE
     id: pwm_
+    pin: ${gpio.pwm}
     frequency: 1000Hz
 
 light:
   - id: !extend ${led}
+    # setup_priority: 800 # HARDWARE
     restore_mode: RESTORE_DEFAULT_OFF
     default_transition_length: 0s
 
   - platform: monochromatic
+    # setup_priority: 600 # DATA
     id: light_
     name: light
     output: pwm_
@@ -172,6 +189,7 @@ light:
 
 binary_sensor:
   - platform: gpio
+    # setup_priority: 800 # HARDWARE
     id: button_
     pin:
       number: ${gpio.button}
