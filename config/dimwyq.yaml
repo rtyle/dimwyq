@@ -62,8 +62,8 @@ web_server:
 
 wifi:
   # setup_priority: 250 # WIFI
-  ssid: !secret wifi-ssid
-  password: !secret wifi-password
+  # ssid: !secret wifi-ssid
+  # password: !secret wifi-password
   ap:
     ssid: ${name}
     password: !secret wifi-ap-password
@@ -78,7 +78,6 @@ wifi:
       gateway: 192.0.2.1
       subnet: 255.255.255.0
   dpp:
-    channels: [1, 6, 11]
     device_info: ${name}
     private_key: !secret wifi-dpp-private-key # uri will not change every boot
   on_dpp_uri:
@@ -124,6 +123,20 @@ button:
     # setup_priority: 600 # DATA
     name: factory reset
 
+script:
+  - id: led_update_
+    # setup_priority: 600 # DATA
+    then:
+      if:
+        condition:
+          light.is_off: light_
+        then:
+          light.turn_off: ${led}
+        else: 
+          light.turn_on:
+            id: ${led}
+            brightness: !lambda return id(light_).current_values.get_brightness();
+
 switch:
   - id: !extend ${led_enable}
     # setup_priority: 800 # HARDWARE
@@ -131,23 +144,11 @@ switch:
     restore_mode: RESTORE_DEFAULT_ON
     entity_category: config
     on_turn_on:
-      # we will be called during our setup if our restored state is on.
-      # switch components are setup before light components so
-      # during our setup the lights will not be ready.
-      # they will restore their own state.
       if:
         condition:
           lambda: return id(light_).is_ready();
         then:
-          if:
-            condition:
-              light.is_off: light_
-            then:
-              light.turn_off: ${led}
-            else: 
-              light.turn_on:
-                id: ${led}
-                brightness: !lambda return id(light_).current_values.get_brightness();
+          script.execute: led_update_
 
   - platform: template
     # setup_priority: 798 # HARDWARE - 2
@@ -177,15 +178,7 @@ light:
     default_transition_length: 0s
     transition_state_publish_interval: 150ms
     on_state:
-      if:
-        condition:
-          light.is_off: light_
-        then:
-          light.turn_off: ${led}
-        else: 
-          light.turn_on:
-            id: ${led}
-            brightness: !lambda return id(light_).current_values.get_brightness();
+      script.execute: led_update_
 
 binary_sensor:
   - platform: gpio

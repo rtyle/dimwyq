@@ -162,17 +162,9 @@ Use the --reset option to reset the device and monitor the logs from the very st
 
     esphome logs main.yaml --reset
 
-### Wi-Fi Re-provisioning
+### Wi-Fi (Re-)Provisioning
 
-Flashing the device will provision the initial Wi-Fi settings
-using the secrets referenced in secrets.yaml.
-If the provisioned Wi-Fi credentials subseqeuently fail,
-this cannot be fixed by re-provisioning corrected firmware OTA
-as the device will not be connected to Wi-Fi.
-One could re-flash the corrected firmware over USB
-but this will upset the first stage bootloader as described above.
-
-Wi-Fi credentials are best changed by one of the following three methods,
+Wi-Fi credentials are best set by one of the following three methods,
 in order of preference ...
 
 #### Wi-Fi Easy Connect
