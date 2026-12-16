@@ -21,7 +21,7 @@ and they cannot be dimmed - until now.
 By replacing the PCB in an 837LM with one running
 [ESPHome](https://esphome.io/)
 firmware, control over the light can be taken by any ESPHome capable smart home.
-The light can be turned on, off and dimmed under such such control
+The light can be turned on, off and dimmed under such control
 just like any other dimmer in the smart home.
 
 Adding a [ratgdo](https://ratcloud.llc/) device to the LiftMaster opener
