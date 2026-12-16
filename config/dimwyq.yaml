@@ -136,10 +136,19 @@ script:
       if:
         condition: wifi.connected
         then:
-          light.turn_on:
-            id: ${led}
-            brightness: !lambda return 0.1f + 0.9f * id(light_).current_values.get_brightness();
-            color: white
+          if:
+            condition:
+              light.is_off: light_
+            then:
+              light.turn_on:
+                id: ${led}
+                brightness: 10%
+                color: white
+            else:
+              light.turn_on:
+                id: ${led}
+                brightness: !lambda return 0.1f + 0.9f * id(light_).current_values.get_brightness();
+                color: white
         else:
           if:
             condition: wifi.ap_active
@@ -245,10 +254,15 @@ binary_sensor:
                           id: light_
                           brightness: 0.001
                     else:
-                      # start dimming from current brightness; otherwise it would implicitly start a 0
-                      light.turn_on:
-                          id: light_
-                          brightness: !lambda return id(light_).current_values.get_brightness();
+                      # start dimming from current brightness; otherwise it would implicitly start at 0
+                      - light.turn_on:
+                            id: light_
+                            brightness: !lambda return id(light_).current_values.get_brightness();
+                      - if:
+                          condition:
+                            lambda: return 1.0f <= id(light_).current_values.get_brightness();
+                          then:
+                            switch.turn_off: light_brighter_
                 else: # light.is_on
                   if:
                     condition:
