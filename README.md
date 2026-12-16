@@ -9,7 +9,7 @@ smart LED garage light is under complete control of the
 system.
 While this system does allow manual operation of these lights with a wall control,
 it is limited to on or off for all the lights associated with an opener.
-Control can be also be done through the myQ phone
+Control can also be done through the myQ phone
 [app](https://myQ.com/app).
 
 Because myQ is a closed system,
@@ -42,7 +42,7 @@ in addition to whatever other smart home triggers make sense.
 
 [ESPHome](https://esphome.io/) is used because of its ability to support our chosen hardware
 and its ability to integrate into your smart home.
-dimwyq can be integrated into any smart home that is compatible with ESPHome devices.
+**dimwyq** can be integrated into any smart home that is compatible with ESPHome devices.
 
 * [Home Assistant and ESPHome](https://esphome.io/guides/getting_started_hassio/)
 * [Homey with ESPHome Controller](https://homey.app/en-us/app/com.ugrbnk.esphome/ESPHome-Controller/)
@@ -146,7 +146,7 @@ Subsequently, only use ESPHome to flash Over The Air (OTA)
 as ESPHome flashing by USB will cause the firmware to be unencrypted
 which will upset the first stage bootloader to no end:
 
-    [11:31:08.073]invalid header: 0x487325b7
+    [11:31:08.073]invalid header: 0xb849da3a
     ...
 
 To recover from this problem, the device must be flashed properly:
@@ -177,7 +177,7 @@ To support this, a QR code should be generated and affixed to the device
 that encodes the DPP URI logged at boot time.
 This is of the form
 
-`DPP:C:81/1,6,11;M:aabbccddeeff;I:dimwyq;K:<base64 public key>;;`
+`DPP:C:81/6;M:00:01:02:03:04:05;I:dimwyq;K:<base64 public key>;;`
 
 Where DPP: is followed by four fields expressed as key:value pairs. By key, the
 
@@ -186,9 +186,14 @@ Where DPP: is followed by four fields expressed as key:value pairs. By key, the
 * I value is free text device_info
 * K value is the bootstrap public key and is the only required field.
 
-Only a DPP configurator can act on this URI.
-Such is provided by Android 10+ but it is not clear if this is supported by Apple phones.
-Connect the phone to the desired Wi-Fi network and scan the QR code with the camera app.
+Connect the phone to the desired Wi-Fi network and scan the QR code.
+A dialog should be presented that offers to share this Wi-Fi with the **dimwyq** device.
+
+Easy Connect is still an evolving protocol. 
+Of known platforms that support this QR code method are some Android smartphones
+with Android 10 or higher.
+Some Samsung Galaxy phones require using Google Lens to scan the QR code
+instead of the default camera app.
 
 #### Captive Portal
 
@@ -231,6 +236,10 @@ Reset the device and try again if there are connection problems.
 
 By pressing the integrated dim button, the light will toggle on and off.
 Holding the button will dim the light to the desired brightness, including off.
+
+During normal operation, the on-board LED will be white and its brightness will reflect the brightness of the light.
+A red LED means that the device cannot connect to Wi-Fi.
+A magenta LED suggests that its Wi-Fi is ready to be provisioned using Wi-Fi Easy Connect or Captive Portal.
 
 [Homey](https://homey.app/) integration can be done using [ESPHome Controller](https://homey.app/en-us/app/com.ugrbnk.esphome/ESPHome-Controller)'s
 ESPHome Device. Name the device, identify it by a static IP address or dynamic mDNS name (e.g. dimwyq.local) and enter the api-key from secrets.yaml. Use the device in an [advanced flow](https://homey.app/en-us/features/advanced-flow/) to react to events.
