@@ -93,7 +93,7 @@ captive_portal:
   # setup_priority: 251 # WIFI + 1
 
 improv_serial:
-  # setup_priority: 250 # AFTER_WIFI
+  # setup_priority: 200 # AFTER_WIFI
 
 globals:
   - id: button_held_
@@ -102,7 +102,7 @@ globals:
     initial_value: "false"
 
 esphome:
-  # setup_priority: 250 # AFTER_WIFI
+  # setup_priority: 200 # AFTER_WIFI
   name: ${name}
   on_boot: 
     priority: 249 # WIFI - 1
