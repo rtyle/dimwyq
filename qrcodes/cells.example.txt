@@ -1,0 +1,4 @@
+Wi-Fi Easy Connect	DPP:C:81/6;M:01:23:45:67:89:ab;I:dimwyq;K:0000000000000000000000000000000000000000000000000000000000000000000000000000000=;;
+Wi-Fi Captive Portal	WIFI:T:WPA;S:dimwyq;P:0000000000000000;;
+Wi-Fi ESPHome Web	https://web.esphome.io
+dimwyq	https://github.com/rtyle/dimwyq

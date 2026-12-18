@@ -232,6 +232,29 @@ Connect the device to your computer and use
 to re-provision Wi-Fi settings on the device.
 Reset the device and try again if there are connection problems.
 
+### QR Codes
+
+To support simple access to **dimwyq** documentation and Wi-Fi provisioning tools,
+it is nice to affix QR codes to the 837lm.
+The `qrcodes` directory has a tool for generating these QR codes.
+The Wi-Fi Easy Connect and Wi-Fi Captive Portal QR codes
+grant power over changing the Wi-Fi credentials.
+The values they encode depend on the `config/secrets.yaml` deployed.
+Protect these QR codes accordingly.
+
+This example creates a grid of QR codes suitable for pasting on the inside of an 837lm enclosure.
+Edit the cells.txt file to change the Wi-Fi Easy Connect and Wi-Fi Captive Portal values
+for this deployment.
+Print using a program that respects the DPI encoded in the PNG output.
+
+    cd qrcodes
+    cp cells.{example.,}txt
+    vi cells.txt
+    python qrgrid.py -H .9in < cells.txt > qrgrid.png
+    gimp qrgrid.png
+
+![](README/qrgrid.png)
+
 ## Usage
 
 By pressing the integrated dim button, the light will toggle on and off.
