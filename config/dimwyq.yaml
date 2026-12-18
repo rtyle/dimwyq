@@ -83,7 +83,7 @@ wifi:
     - logger.log:
         format: "DPP URI: %s"
         args: ["uri"]
-        level: ERROR
+        level: INFO
   on_connect:
     script.execute: led_update_
   on_disconnect:
