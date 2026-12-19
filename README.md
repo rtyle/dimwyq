@@ -14,7 +14,7 @@ Control can also be done through the myQ phone
 
 Because myQ is a closed system,
 these lights cannot be integrated into a broader and more capable smart home
-and they cannot be dimmed - until now.
+and they cannot be dimmed – until now.
 
 ![](README/dimwyq.png)
 
@@ -29,7 +29,7 @@ and integrating it with your smart home,
 control over an 837LM might consider the LiftMaster/myQ intent for the light
 in addition to whatever other smart home triggers make sense.
 
-## dimwyq features
+## dimwyq Features
 
 * Drop-in replacement for the 837LM PCB
 * ESPHome interoperability
@@ -117,7 +117,7 @@ For example,
         -s debug true\
         config main.yaml
 
-By default, `${name}` in the yaml configuration, is substituted with `dimwyq`.
+By default, `${name}` in the YAML configuration, is substituted with `dimwyq`.
 This will be used to name the `esphome` component and must follow the
 [ESPHome core configuration](https://esphome.io/components/esphome/) guidelines.
 
@@ -160,7 +160,7 @@ to load new firmware.
 
 Use the --reset option to reset the device and monitor the logs from the very start.
 
-    esphome logs main.yaml --reset
+    esphome logs config/main.yaml --reset
 
 ### Wi-Fi (Re-)Provisioning
 
@@ -183,7 +183,7 @@ Where DPP: is followed by four fields expressed as key:value pairs. By key, the
 
 * C value is the channel list as opclass/channel. Class 81 is the 2.4 GHz class.
 * M value is the device's MAC address
-* I value is free text device_info
+* I value is free text device_info (${name} from YAML)
 * K value is the bootstrap public key and is the only required field.
 
 Connect the phone to the desired Wi-Fi network and scan the QR code.
@@ -212,8 +212,8 @@ This is of the form
 Where WIFI: is followed by three fields expressed as key-value pairs. By key, the
 
 * T value is the auth type supported by ESPHome (`WPA`)
-* S value is the wifi component's ap.ssid value
-* P value is the wifi-ap-password secret value
+* S value is the wifi component's ap.ssid value (${name} from YAML)
+* P value is the wifi-ap-password secret value (from config/secrets.yaml)
 
 S and P values must backslash-escape these characters: `\ ; , : "`.
 Field order does not matter.
@@ -247,6 +247,7 @@ Edit the cells.txt file to change the Wi-Fi Easy Connect and Wi-Fi Captive Porta
 for this deployment.
 Print using a program that respects the DPI encoded in the PNG output.
 
+    pip install qrcode pillow
     cd qrcodes
     cp cells.{example.,}txt
     vi cells.txt
@@ -265,7 +266,7 @@ A red LED means that the device cannot connect to Wi-Fi.
 A magenta LED suggests that its Wi-Fi is ready to be provisioned using Wi-Fi Easy Connect or Captive Portal.
 
 [Homey](https://homey.app/) integration can be done using [ESPHome Controller](https://homey.app/en-us/app/com.ugrbnk.esphome/ESPHome-Controller)'s
-ESPHome Device. Name the device, identify it by a static IP address or dynamic mDNS name (e.g. dimwyq.local) and enter the api-key from secrets.yaml. Use the device in an [advanced flow](https://homey.app/en-us/features/advanced-flow/) to react to events.
+ESPHome Light. Name the device, identify it by a static IP address or dynamic mDNS name (e.g. dimwyq.local) and enter the api-key from config/secrets.yaml. Use the device in an [advanced flow](https://homey.app/en-us/features/advanced-flow/) to react to events.
 
 [Home Assistant](https://www.home-assistant.io/) integration should be similar.
 
